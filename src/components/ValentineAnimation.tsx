@@ -190,6 +190,7 @@ const ValentineAnimation = () => {
 
     return () => timers.forEach(clearTimeout);
   }, [phase]);
+  
 
   // Tree moves right
   useEffect(() => {
@@ -314,7 +315,7 @@ const ValentineAnimation = () => {
       {/* Tree container */}
       {showTree && (
         <svg
-          className="absolute"
+          className="absolute valentine-tree"
           style={{
             bottom: "15%",
             left: `calc(50% + ${treeOffset}px)`,
@@ -432,7 +433,7 @@ const ValentineAnimation = () => {
       {/* Message */}
       {showMessage && (
         <div
-          className="absolute flex flex-col justify-center items-start px-8"
+          className="absolute flex flex-col justify-center items-start px-8 valentine-message"
           style={{
             left: "5%",
             top: "30%",
@@ -452,7 +453,7 @@ const ValentineAnimation = () => {
             style={{ color: CONFIG.colors.textColor }}
           >
             {displayedText}
-            <span className="animate-pulse">|</span>
+            <span className="valentine-cursor" aria-hidden="true"></span>
           </p>
         </div>
       )}
@@ -464,6 +465,51 @@ const ValentineAnimation = () => {
           0% { transform: scale(0); opacity: 0; }
           70% { transform: scale(1.2); }
           100% { transform: scale(1); opacity: 1; }
+        }
+        /* Responsive: move message higher and wider on small screens */
+        @media (max-width: 900px) {
+          .valentine-message {
+            left: 3% !important;
+            top: 12% !important;
+            max-width: 88vw !important;
+            padding-left: 0 !important;
+            padding-right: 0 !important;
+          }
+          .valentine-message p {
+            font-size: 1.05rem;
+          }
+        }
+        /* Extra adjustments for large mobile screens (iPhone 14 Pro Max, etc.) */
+        @media (max-width: 430px) {
+          .valentine-message {
+            left: 3% !important;
+            top: 8% !important;
+            max-width: 94vw !important;
+          }
+          .valentine-tree {
+            /* reduce tree size and nudge to the right so message fits */
+            width: 260px !important;
+            height: auto !important;
+            left: auto !important;
+            right: 4% !important;
+            transform: none !important;
+          }
+        }
+        /* Custom blinking cursor that won't overlap emoji */
+        .valentine-cursor {
+          display: inline-block;
+          width: 2px;
+          height: 1.05em;
+          margin-left: 6px;
+          vertical-align: text-bottom;
+          background-color: currentColor;
+          opacity: 1;
+          animation: valentine-blink 1s steps(2,start) infinite;
+        }
+        @keyframes valentine-blink {
+          0% { opacity: 1; }
+          50% { opacity: 0; }
+          100% { opacity: 1; }
         }
       `}</style>
     </div>
