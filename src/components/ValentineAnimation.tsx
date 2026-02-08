@@ -3,7 +3,7 @@ import { useState, useEffect, useCallback, useRef } from "react";
 // ============ CONFIGURABLE OPTIONS ============
 const CONFIG = {
   // Message displayed next to the tree
-  message: "Para el amor de mi vida...\nCada día a tu lado es un regalo.\nFeliz San Valentín 💝",
+  message: "Te deseo un día tranquilo y lleno de buenos momentos...\nRecibe mis mejores deseos el dia de hoy\nFeliz San Valentín 💝",
   // Colors
   colors: {
     background: "#f5ece0",
@@ -98,6 +98,7 @@ const ValentineAnimation = () => {
   const [treeOffset, setTreeOffset] = useState(0);
   const [seedY, setSeedY] = useState(0);
   const [seedScale, setSeedScale] = useState(1);
+  const [name, setName] = useState("");
   const fallingLeafId = useRef(0);
   const animFrameRef = useRef<number>();
 
@@ -254,9 +255,22 @@ const ValentineAnimation = () => {
     };
   }, []);
 
+  // Read optional `name` query param and show it at the start
+  useEffect(() => {
+    try {
+      const params = new URLSearchParams(window.location.search);
+      const n = params.get("name") || params.get("nombre") || "";
+      if (n) setName(n.trim());
+    } catch (e) {
+      // ignore in non-browser environments
+    }
+  }, []);
+
   const showTree = phase === "growing-trunk" || phase === "growing-branches" || phase === "growing-leaves" || phase === "moving-tree" || phase === "showing-message" || phase === "wind";
   const showLeaves = phase === "growing-leaves" || phase === "moving-tree" || phase === "showing-message" || phase === "wind";
   const showMessage = phase === "showing-message" || phase === "wind";
+  // Scale the trunk from the bottom: trunkHeight goes 0..200
+  const trunkScale = Math.max(trunkHeight / 200, 0.001);
 
   return (
     <div
@@ -276,10 +290,11 @@ const ValentineAnimation = () => {
           <HeartPath size={phase === "initial" ? 120 : 120} color={CONFIG.colors.seed} />
           {phase === "initial" && (
             <span
-              className="mt-2 text-xl font-serif tracking-wider animate-pulse"
-              style={{ color: CONFIG.colors.textColor }}
+              className="mt-2 text-xl font-serif tracking-wider animate-pulse text-center w-full"
+              style={{ color: CONFIG.colors.textColor, display: 'block' }}
             >
-              San Valentín
+              {"Hola,"}{name ? ` ${name}` : ""}<br />
+              {"Feliz San Valentín"}
             </span>
           )}
         </div>
@@ -313,8 +328,15 @@ const ValentineAnimation = () => {
           {/* Main Group with transformation to bring raw coordinates into viewbox */}
           <g transform="translate(-56.5, -93)">
 
-            {/* Trunk and Branches Group */}
-            <g opacity={trunkHeight > 0 ? Math.min(1, trunkHeight / 200) : 0}>
+            {/* Trunk and Branches Group (scaled from bottom) */}
+            <g
+              style={{
+                transformBox: 'fill-box',
+                transformOrigin: '50% 100%',
+                transform: `scaleY(${trunkScale})`,
+              }}
+              opacity={trunkHeight > 0 ? Math.min(1, trunkHeight / 200) : 0}
+            >
               {/* Branch 1 */}
               <path
                 d="m 67.942428,106.87653 c -3.001675,-4.21518 -5.355777,-10.061798 -4.984399,-10.667349 0.282822,-0.461156 1.735752,5.839519 8.80575,12.692789 z"
@@ -417,6 +439,14 @@ const ValentineAnimation = () => {
             maxWidth: `calc(50% - ${treeOffset > 100 ? 0 : 100 - treeOffset}px)`,
           }}
         >
+          {name && (
+            <p
+              className="text-2xl md:text-3xl font-serif font-bold mb-2 text-pink-700"
+              style={{ color: CONFIG.colors.textColor }}
+            >
+              {"Hola, "}{name}
+            </p>
+          )}
           <p
             className="text-2xl md:text-3xl font-serif leading-relaxed whitespace-pre-line"
             style={{ color: CONFIG.colors.textColor }}
